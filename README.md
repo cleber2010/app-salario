@@ -1,136 +1,104 @@
 # Previsor de Faixa Salarial 🇧🇷
 
-Este projeto treina um modelo de Machine Learning para prever faixas salariais usando dados do Brasil sobre perfil profissional. Ele também disponibiliza uma interface web simples via Streamlit para fazer previsões interativas e utiliza o **MLflow** para rastrear experimentos, métricas e parâmetros do modelo.
+Este projeto treina um modelo de Machine Learning para prever faixas salariais usando dados do Brasil sobre perfil profissional. Ele também disponibiliza uma interface web via Streamlit e utiliza MLflow para rastrear experimentos.
 
 ---
 
-## 📚 Fonte de Dados
+### 1. Fonte de Dados
 
-O projeto utiliza o dataset **State of Data Brazil 2024-2025**, disponível no Kaggle:  
-[DataHackers: State of Data Brazil 2024-2025](https://www.kaggle.com/datasets/datahackers/state-of-data-brazil-20242025/data)
-
-Baixe o arquivo no Kaggle e salve como `data/dataset.csv`.
-
----
-
-## 🔍 Estrutura do Projeto
-
-app-salario/
-│
-├── app.py # Aplicação web (Streamlit) para previsão interativa
-├── train.py # Script para treino do modelo, preparação de dados e experimentos MLflow
-├── requirements.txt # Dependências do Python
-├── README.md # Este arquivo
-├── .gitignore # Arquivos/pastas ignoradas no Git
-├── data/
-│ ├── dataset.csv # Dataset original baixado do Kaggle
-│ └── template.csv # Template de dados usado pela aplicação (gerado pelo train.py)
-
+- Dataset: **State of Data Brazil 2024-2025**
+- Disponível no Kaggle: [https://www.kaggle.com/datasets/datahackers/state-of-data-brazil-20242025/data](https://www.kaggle.com/datasets/datahackers/state-of-data-brazil-20242025/data)
+- Salve o arquivo como `data/dataset.csv`
 
 ---
 
-## ⚙️ Instalação
+### 2. Instalação
 
-1. Clone o repositório:
-
-    ```bash
-    git clone https://github.com/seu-usuario/seu-repositorio.git
-    cd seu-repositorio
-    ```
-
-2. Crie um ambiente virtual (recomendado):
-
-    ```bash
-    python3 -m venv venv
-    source venv/bin/activate     # Linux / macOS
-    venv\Scripts\activate        # Windows
-    ```
-
-3. Instale as dependências:
-
-    ```bash
-    pip install -r requirements.txt
-    ```
-
-4. Baixe o dataset no Kaggle e coloque em `data/dataset.csv`.
+- Clone o repositório: `git clone https://github.com/seu-usuario/seu-repositorio.git`
+- Entre na pasta: `cd seu-repositorio`
+- Crie um ambiente virtual (opcional, mas recomendado)
+- Instale as dependências: `pip install -r requirements.txt`
 
 ---
 
-## 🚀 Como Executar
+### 3. Treinar o modelo
 
-### 1. Treinar o modelo
+- Executa `python train.py`
 
-```bash
-python train.py
+### O que acontece
 
-O que acontece:
+- Carrega `data/dataset.csv`
+- Seleciona variáveis/features e renomeia colunas
+- Preenche valores faltantes, codifica variáveis, separa treino/teste
+- Treina um modelo de Random Forest
+- Usa **MLflow** para registrar experimento, métricas e parâmetros
+- Gera `data/template.csv`, usado na aplicação Streamlit
 
-Carrega data/dataset.csv
+---
 
-Seleciona variáveis/features e renomeia colunas
+### 4. Rodar a aplicação web
 
-Preenche valores faltantes, codifica variáveis, separa treino/teste
+- Executa `streamlit run app.py`
 
-Treina um modelo de Random Forest
+---
 
-Usa MLflow para registrar experimento, métricas e parâmetros
+### 5. Como Usar o MLflow
 
-Gera data/template.csv, usado na aplicação Streamlit
+#### 5.1 Iniciar o servidor do MLflow
 
-2. Rodar a aplicação web
-streamlit run app.py
+- Executa `mlflow server --backend-store-uri sqlite:///mlflow.db --default-artifact-root ./mlruns --host 127.0.0.1 --port 5000`
+- `--backend-store-uri sqlite:///mlflow.db` cria/usa um banco SQLite local
+- `--default-artifact-root ./mlruns` salva artefatos do experimento localmente
+- `--host` e `--port` definem onde o servidor vai escutar
+- O MLflow ficará disponível em [http://127.0.0.1:5000](http://127.0.0.1:5000)
 
-🧠 Como Usar o MLflow
+#### 5.2 Executar o script de treino
 
-O projeto já está configurado para registrar experimentos no MLflow.
-Basta iniciar um servidor MLflow local para visualizar os resultados.
+- Executa `python train.py`
+- Enquanto o servidor MLflow roda, seu treino aparecerá como um **run** no painel web
 
-1. Iniciar o servidor do MLflow
+#### 5.3 Abrir a interface web do MLflow
 
-No terminal, dentro do seu projeto:
+- Acesse [http://127.0.0.1:5000](http://127.0.0.1:5000)
+- Você verá:
+  - **Experiments** (experimentos)
+  - **Runs** (execuções)
+  - Métricas (acurácia treino/teste)
+  - Parâmetros do modelo
+  - Artefatos salvos (se houver)
 
-mlflow server --backend-store-uri sqlite:///mlflow.db --default-artifact-root ./mlruns --host 127.0.0.1 --port 5000
+#### 5.4 Carregar modelo registrado no MLflow
 
+- No `app.py` já usamos `model = mlflow.sklearn.load_model("models:///salario-model/1")`
+- Ajuste o caminho se o nome/versionamento do modelo no MLflow for diferente
+- Também é possível usar `mlflow.register_model` ou `mlflow.pyfunc.load_model` dependendo de como registrar
 
-Explicando:
+---
 
---backend-store-uri sqlite:///mlflow.db cria/usa um banco SQLite local.
+### 6. Exemplo do Dataset
 
---default-artifact-root ./mlruns salva artefatos do experimento localmente.
+- Template usado na aplicação (`data/template.csv`):
 
---host e --port definem onde o servidor vai escutar.
+| idade | genero        | pcd       | ufOndeMora | cargoAtual       | nivel     | tempoDeExperienciaEmDados | tempoDeExperienciaEmTi |
+|-------|---------------|-----------|------------|-----------------|-----------|---------------------------|------------------------|
+| 25    | Feminino      | Não       | SP         | Analista        | Pleno     | 1-2 anos                  | 2-3 anos               |
+| 30    | Masculino     | Sim       | RJ         | Cientista       | Sênior    | mais de 5 anos            | mais de 5 anos         |
+| ...   | ...           | ...       | ...        | ...             | ...       | ...                       | ...                    |
 
-O MLflow ficará disponível em: http://127.0.0.1:5000
+---
 
-2. Executar o script de treino
-python train.py
+### 7. Boas práticas
 
+- Proteja dados sensíveis se subir no GitHub
+- Mantenha `requirements.txt` atualizado
+- Versione os modelos em `models/` se necessário
+- Ajuste o MLflow `tracking_uri` para servidor remoto se quiser
 
-Enquanto o servidor MLflow roda, seu treino aparecerá como um run no painel web.
+---
 
-3. Abrir a interface web do MLflow
+### 8. Possíveis Melhorias
 
-Acesse no navegador:
-http://127.0.0.1:5000
-
-Você verá:
-
-Experiments (experimentos)
-
-Runs (execuções)
-
-Métricas (acurácia treino/teste)
-
-Parâmetros do modelo
-
-Artefatos salvos (se houver)
-
-4. Carregar modelo registrado no MLflow
-
-No app.py já usamos:
-
-model = mlflow.sklearn.load_model("models:///salario-model/1")
-
-
-Ajuste o caminho se o nome/versionamento do modelo no MLflow for diferente.
-Se preferir, você pode usar mlflow.register_model ou mlflow.pyfunc.load_model dependendo de como registrar.
+- Ajuste fino de hiperparâmetros
+- Métricas além de acurácia (F1, recall, etc.)
+- Deploy da aplicação em nuvem (Heroku, AWS, GCP)
+- Logs e monitoramento contínuo
