@@ -85,20 +85,3 @@ Este projeto treina um modelo de Machine Learning para prever faixas salariais u
 | 30    | Masculino     | Sim       | RJ         | Cientista       | Sênior    | mais de 5 anos            | mais de 5 anos         |
 | ...   | ...           | ...       | ...        | ...             | ...       | ...                       | ...                    |
 
----
-
-### 7. Boas práticas
-
-- Proteja dados sensíveis se subir no GitHub
-- Mantenha `requirements.txt` atualizado
-- Versione os modelos em `models/` se necessário
-- Ajuste o MLflow `tracking_uri` para servidor remoto se quiser
-
----
-
-### 8. Possíveis Melhorias
-
-- Ajuste fino de hiperparâmetros
-- Métricas além de acurácia (F1, recall, etc.)
-- Deploy da aplicação em nuvem (Heroku, AWS, GCP)
-- Logs e monitoramento contínuo
